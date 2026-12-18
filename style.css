@@ -56,17 +56,17 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("assets/district-2.webp") 0 0 / 100% 100% no-repeat;
+  background:
+    linear-gradient(90deg, #dfe1e3 1%, rgba(223,225,227,0.71) 23%, rgba(223,225,227,0) 36%),
+    url("assets/district-2.webp") 0 0 / 100% 100% no-repeat;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
   position: absolute;
   top: 8.6vh;
   transform: translateY(-50%);
   left: var(--edge);
-  font-size: clamp(12px, min(1.65vw, 3.1vh), 65px);
+  width: calc(22.4 * var(--scale));
 }
 
 .build {
@@ -88,18 +88,10 @@ body {
   padding: 0.33em 0.41em 0.31em 0.55em;
 }
 
-.brand img {
-  filter: brightness(0);
-}
-
-.mark {
-  width: 5em;
-  margin-left: -0.65em;
-}
-
 .wordmark {
-  width: 11em;
-  margin-left: -0.3em;
+  display: block;
+  width: 100%;
+  filter: brightness(0);
 }
 
 main {
@@ -113,6 +105,11 @@ h1 {
   font: 900 1em/1 "Big Shoulders Display", Impact, sans-serif;
   margin-left: -0.03em;
   white-space: nowrap;
+}
+
+h1 svg {
+  height: 0.8em;
+  width: 0.505em;
 }
 
 .district {
@@ -321,7 +318,7 @@ footer {
   .details { position: static; }
   #eta { padding-top: 0.25em; }
   .station { font-size: clamp(10px, 1.58vw, 22px); }
-  .brand { font-size: clamp(11px, 2.75vw, 32px); }
+  .brand { width: min(45vw, 40vh); }
   .build { font-size: clamp(10px, 1.8vw, 22px); }
 }
 
@@ -348,7 +345,7 @@ footer {
   footer { font-size: 11px; }
   .details { align-items: flex-end; }
   .station { font-size: 10px; }
-  .brand { font-size: 11px; }
+  .brand { width: 34vw; }
 }
 
 @media (min-aspect-ratio: 19/10) {

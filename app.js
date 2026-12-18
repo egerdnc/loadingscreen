@@ -28,54 +28,18 @@
   ];
 
   var phrases = {
-    en: {
-      district: "DISTRICT 2",
-      station: "Central Station",
-      connecting: "Connecting to the server",
-      files: "Downloading files",
-      addons: "Mounting add-ons",
-      ready: "Add-ons ready",
-      server: "Reading server details",
-      sending: "Sending player details",
-      accepted: "Player details accepted",
-      map: "Preparing the map",
-      lua: "Starting the game mode",
-      joining: "Joining the server",
-      arrived: "Arrived at City 24",
-      time: "Estimated time left"
-    },
-    ru: {
-      district: "РАЙОН 2",
-      station: "Центральный вокзал",
-      connecting: "Подключение к серверу",
-      files: "Загрузка файлов",
-      addons: "Подключение аддонов",
-      ready: "Аддоны готовы",
-      server: "Получение данных сервера",
-      sending: "Отправка данных игрока",
-      accepted: "Данные игрока приняты",
-      map: "Подготовка карты",
-      lua: "Запуск игрового режима",
-      joining: "Вход на сервер",
-      arrived: "Прибытие в City 24",
-      time: "Осталось примерно"
-    },
-    tr: {
-      district: "BÖLGE 2",
-      station: "Merkez Tren İstasyonu",
-      connecting: "Sunucuya bağlanılıyor",
-      files: "Dosyalar indiriliyor",
-      addons: "Eklentiler yükleniyor",
-      ready: "Eklentiler hazır",
-      server: "Sunucu bilgileri alınıyor",
-      sending: "Oyuncu bilgileri gönderiliyor",
-      accepted: "Oyuncu bilgileri alındı",
-      map: "Harita hazırlanıyor",
-      lua: "Oyun modu başlatılıyor",
-      joining: "Sunucuya katılınıyor",
-      arrived: "City 24’e vardınız",
-      time: "Tahmini kalan süre"
-    }
+    connecting: "Connecting to the server",
+    files: "Downloading files",
+    addons: "Mounting add-ons",
+    ready: "Add-ons ready",
+    server: "Reading server details",
+    sending: "Sending player details",
+    accepted: "Player details accepted",
+    map: "Preparing the map",
+    lua: "Starting the game mode",
+    joining: "Joining the server",
+    arrived: "Arrived at City 24",
+    time: "Estimated time left"
   };
 
   var milestones = [
@@ -93,7 +57,6 @@
     ["spawn", "joining", 98]
   ];
 
-  var language;
   var statusKey = "connecting";
   var target = 0;
   var shown = 0;
@@ -164,7 +127,7 @@
     if (seconds && seconds >= 1 && target < 98) {
       var total = Math.round(seconds);
       var s = total % 60;
-      text = phrases[language].time + " " + Math.floor(total / 60) + ":" + (s < 10 ? "0" : "") + s;
+      text = phrases.time + " " + Math.floor(total / 60) + ":" + (s < 10 ? "0" : "") + s;
     }
     if (byId("eta").textContent !== text) byId("eta").textContent = text;
     checkpoint();
@@ -202,20 +165,9 @@
     return null;
   }
 
-  function setLanguage(code) {
-    var key = String(code || "").toLowerCase().split(/[-_]/)[0];
-    language = key === "tr" || key === "ru" ? key : "en";
-    document.documentElement.lang = language;
-    byId("district").textContent = phrases[language].district;
-    byId("station").textContent = phrases[language].station;
-    byId("status").textContent = phrases[language][statusKey];
-    draw();
-    updateEta();
-  }
-
   function draw() {
     var value = Math.floor(shown);
-    var label = language === "tr" ? "%" + value : value + "%";
+    var label = value + "%";
     if (pct.textContent !== label) {
       pct.textContent = label;
       pct.setAttribute("aria-valuenow", value);
@@ -238,7 +190,7 @@
   function progress(key, value) {
     if (statusKey !== key) {
       statusKey = key;
-      byId("status").textContent = phrases[language][key];
+      byId("status").textContent = phrases[key];
     }
     target = Math.max(target, value);
     if (!frame && shown < target) {
@@ -247,8 +199,7 @@
     }
   }
 
-  window.GameDetails = function (server, url, map, slots, steamID, mode, musicVolume, languageCode) {
-    if (languageCode) setLanguage(languageCode);
+  window.GameDetails = function (server, url, map, slots, steamID, mode, musicVolume) {
     if (musicVolume != null && isFinite(musicVolume)) {
       volume = Math.min(1, Math.max(0, Number(musicVolume)));
       music.volume = MUSIC_VOLUME * volume;
@@ -345,7 +296,6 @@
     }, 220);
   }
 
-  setLanguage(navigator.language);
   window.setInterval(updateEta, 1000);
   if (demo) runDemo();
 })();

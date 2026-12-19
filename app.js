@@ -68,7 +68,9 @@
     filesDone: 0,
     needed: null,
     dlDoneAt: 0,
-    lastWrite: 0
+    dlFrom: 0,
+    etaEnd: 0,
+    etaAt: 0
   };
 
   var rate = { at: 0, done: 0, perMs: 0 };
@@ -95,24 +97,12 @@
     return typeof ms === "number" && ms > 3000 && ms < 600000;
   }).slice(-5) : [];
 
-  (function inheritPreviousSession() {
-    var prev = readJSON("sing.session", null);
-    if (prev && prev.dl > 0 && prev.last > prev.dl) {
-      var tail = prev.last - prev.dl;
-      if (tail > 3000 && tail < 600000) {
-        tails.push(tail);
-        tails = tails.slice(-5);
-        writeJSON("sing.tails", tails);
-      }
-    }
-    writeJSON("sing.session", { dl: 0, last: Date.now() });
-  })();
-
-  function checkpoint() {
-    var now = Date.now();
-    if (!state.dlDoneAt || shown >= 97 || now - state.lastWrite < 500) return;
-    state.lastWrite = now;
-    writeJSON("sing.session", { dl: state.dlDoneAt, last: now });
+  function recordTail() {
+    var tail = Date.now() - state.dlDoneAt;
+    if (!state.dlDoneAt || tail <= 3000 || tail >= 600000) return;
+    tails.push(tail);
+    tails = tails.slice(-5);
+    writeJSON("sing.tails", tails);
   }
 
   function tailEstimate() {
@@ -130,11 +120,16 @@
       text = phrases.time + " " + Math.floor(total / 60) + ":" + (s < 10 ? "0" : "") + s;
     }
     if (byId("eta").textContent !== text) byId("eta").textContent = text;
-    checkpoint();
+    if (statusKey === "addons" && !state.dlDoneAt && target < DOWNLOAD_CEILING) {
+      progress("addons", target + (DOWNLOAD_CEILING - target) * 0.012);
+    }
   }
 
-  function markDownloadDone() {
-    if (!state.dlDoneAt) state.dlDoneAt = Date.now();
+  function markDownloadDone(from) {
+    if (state.dlDoneAt) return;
+    state.dlDoneAt = Date.now();
+    state.dlFrom = from;
+    state.etaEnd = 0;
   }
 
   function noteRate(done) {
@@ -156,7 +151,16 @@
   function etaSeconds() {
     var tail = demo ? 10000 : tailEstimate();
     if (state.dlDoneAt) {
-      return Math.max(0, state.dlDoneAt + tail - Date.now()) / 1000;
+      var now = Date.now();
+      if (!state.etaEnd) {
+        state.etaEnd = state.dlDoneAt + tail;
+        state.etaAt = target;
+      }
+      if (target > state.etaAt) {
+        state.etaAt = target;
+        if (state.etaEnd - now < 1000) state.etaEnd = now + tail * (98 - target) / Math.max(98 - state.dlFrom, 1);
+      }
+      return Math.max(state.etaEnd - now, 1000) / 1000;
     }
     if (state.filesTotal > 0 && rate.perMs > 0) {
       var remaining = Math.max(0, state.filesTotal - state.filesDone);
@@ -239,8 +243,8 @@
     if (n > 0) beginDownload();
     state.filesDone = Math.max(state.filesDone, state.filesTotal - n);
     noteRate(state.filesDone);
-    if (n === 0) markDownloadDone();
     var end = state.filesStart ? 80 : DOWNLOAD_CEILING;
+    if (n === 0) markDownloadDone(end);
     var fraction = state.filesDone / state.filesTotal;
     progress(n === 0 ? "addons" : "files", state.filesStart + (end - state.filesStart) * fraction);
   };
@@ -255,7 +259,8 @@
       var step = milestones[i];
       if (raw.indexOf(step[0]) === -1) continue;
       var value = step[1] === "server" && !state.dlDoneAt ? 5 : step[2];
-      if (value >= 70 && value >= target) markDownloadDone();
+      if (value >= 70 && value >= target) markDownloadDone(value);
+      if (step[1] === "joining" && statusKey !== "joining") recordTail();
       if (value >= target) progress(step[1], value);
       break;
     }
@@ -281,19 +286,28 @@
   music.onended = playTrack;
 
   function runDemo() {
-    var left = 120;
-    window.SetFilesTotal(left);
-    var download = window.setInterval(function () {
-      left -= 2;
-      window.SetFilesNeeded(left);
-      if (left > 0) return;
-      window.clearInterval(download);
-      ["Workshop Complete", "Retrieving server info", "Sending client info", "Precaching", "Starting Lua", "Spawning"]
-        .forEach(function (name, i) {
-          window.setTimeout(function () { window.SetStatusChanged(name); }, 500 + i * 1800);
-        });
-      window.setTimeout(function () { progress("arrived", 100); }, 11300);
-    }, 220);
+    [
+      [0, "Retrieving server info"],
+      [600, "Mounting Workshop Addons"],
+      [12600, "Workshop Complete!"],
+      [16800, "Sending client info"],
+      [18600, "Client info sent!"],
+      [20400, "Precaching models"],
+      [23000, "Starting Lua..."],
+      [25600, "Spawning"]
+    ].forEach(function (step) {
+      window.setTimeout(function () { window.SetStatusChanged(step[1]); }, step[0]);
+    });
+    window.setTimeout(function () {
+      var left = 30;
+      window.SetFilesTotal(left);
+      var download = window.setInterval(function () {
+        left -= 2;
+        window.SetFilesNeeded(left);
+        if (left <= 0) window.clearInterval(download);
+      }, 220);
+    }, 13200);
+    window.setTimeout(function () { progress("arrived", 100); }, 27200);
   }
 
   window.setInterval(updateEta, 1000);

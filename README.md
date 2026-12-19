@@ -16,9 +16,9 @@ The header shows the game’s release stage and version. Keep its `.build` text 
 
 ## Progress
 
-The percentage estimates the join phase. `SetFilesTotal` and `SetFilesNeeded` drive the first 68% by file count. A subsequent download after Workshop completion uses the remaining span up to 80%. `SetStatusChanged` advances the marker through mounting, handshake, map preparation and spawning. Progress holds between signals and stops at 98% for the in-game `ixJoinCover` handoff. Only the demo simulates arrival at 100%.
+The percentage estimates the join phase. While Workshop add-ons download, Garry’s Mod only reports that the phase started and ended, so the marker creeps toward 68% without reaching it until `Workshop Complete!`. `SetFilesTotal` and `SetFilesNeeded` drive server file downloads by file count, up to 68% before Workshop completion and up to 80% after it. `SetStatusChanged` advances the marker through mounting, handshake, map preparation and spawning. Outside the Workshop phase, progress holds between signals. It stops at 98% for the in-game `ixJoinCover` handoff. Only the demo simulates arrival at 100%, after replaying the join in the order Garry’s Mod reports it.
 
-The time estimate uses the observed file rate plus the median of the last five saved post-download timings, starting with a 42-second default. Clearing site data resets the estimate. The page omits it when no timing is available. Reduced motion disables the direction arrows’ animation, marker pulse and interpolation.
+The time estimate uses the observed file rate plus the median of the last five saved post-download timings, starting with a 42-second default. A timing is saved only when a join reaches spawning, so a cancelled join leaves the estimate unchanged. When a join runs past the estimate, it holds at one second instead of disappearing. From then on, each time the marker moves on, it is recalculated from the share of the join still left. Clearing site data resets the estimate. The page omits it during the Workshop phase, when no timing is available. Reduced motion disables the direction arrows’ animation, marker pulse and interpolation.
 
 ## Media credits
 

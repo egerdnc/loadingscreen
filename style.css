@@ -21,7 +21,8 @@
 
 :root {
   --stem: min(6.6vw, 11vh);
-  --ink: #192129;
+  --ink: #eef1f3;
+  --bg: #242a31;
   --signal: #e34710;
   --edge: 5.55556vw;
   --baseline: 84vh;
@@ -42,7 +43,7 @@ body {
   left: 0;
   overflow: hidden;
   color: var(--ink);
-  background: #dfe1e3;
+  background: var(--bg);
   font: 500 16px/1.35 "Inter", "Segoe UI", Arial, sans-serif;
   -webkit-user-select: none;
   user-select: none;
@@ -63,8 +64,8 @@ body {
   bottom: 0;
   left: 0;
   background:
-    linear-gradient(90deg, #dfe1e3 1%, rgba(223,225,227,0.71) 23%, rgba(223,225,227,0) 36%),
-    url("assets/district-2.webp") 0 0 / 100% 100% no-repeat;
+    linear-gradient(90deg, var(--bg) 1%, rgba(36,42,49,0.71) 23%, rgba(36,42,49,0) 36%),
+    url("assets/district-2.webp?v=2") 0 0 / 100% 100% no-repeat;
 }
 
 .brand {
@@ -97,7 +98,6 @@ body {
 .wordmark {
   display: block;
   width: 100%;
-  filter: brightness(0);
 }
 
 main {
@@ -138,7 +138,7 @@ h1 svg {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #485866;
+  stroke: #6e7b88;
   stroke-width: 0.9;
 }
 
@@ -156,10 +156,10 @@ h1 svg {
   font-size: clamp(11px, calc(0.86 * var(--scale)), 26px);
   white-space: nowrap;
   line-height: 1.2;
-  color: #24303b;
+  color: #dfe5ea;
   padding: 0 0.24em 0.46em;
-  border-bottom: max(1px, 0.0625vw) solid #485866;
-  text-shadow: 0 0 4px #f4f6f7;
+  border-bottom: max(1px, 0.0625vw) solid #6e7b88;
+  text-shadow: 0 0 4px var(--bg);
 }
 
 .label svg, .station svg {
@@ -187,7 +187,7 @@ h1 svg {
   color: var(--ink);
   border-color: var(--signal);
   padding: 0.31em 0.51em 0.37em;
-  background: rgba(247, 248, 249, 0.94);
+  background: rgba(30, 35, 41, 0.94);
   text-shadow: none;
 }
 
@@ -221,7 +221,7 @@ h1 svg {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #51606a;
+  stroke: #6e7b88;
   stroke-width: 3;
 }
 
@@ -232,7 +232,7 @@ h1 svg {
 }
 
 .stop {
-  fill: white;
+  fill: var(--bg);
   stroke: var(--ink);
 }
 
@@ -273,7 +273,7 @@ footer {
   display: block;
   padding-top: 1.48em;
   font-size: 0.85em;
-  color: #414b56;
+  color: #9aa4ae;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -355,7 +355,7 @@ footer {
 }
 
 @media (min-aspect-ratio: 19/10) {
-  .build { background: #e4e6e8ed; padding: 0.45em 0.65em; }
+  .build { background: rgba(36,42,49,0.93); padding: 0.45em 0.65em; }
 }
 
 @media (min-aspect-ratio: 3/1) {

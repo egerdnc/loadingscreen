@@ -8,7 +8,7 @@ Open `index.html?demo=1` to simulate a connection in a browser. The demo runs si
 
 ## City 24
 
-The orange building is Central Station on [City 24 District 2](https://steamcommunity.com/sharedfiles/filedetails/?id=3742095651). The illustration is an offline Blender render of the district’s exterior from Singularity’s city model, with rebuilt roofs, street façades, platforms and rails. Clients download a single WebP. The image, station label and SVG use the same 4:3 canvas. The route follows the tracks into the station, leaving the bottom right free for the engine.
+The orange building is Central Station on [City 24 District 2](https://steamcommunity.com/sharedfiles/filedetails/?id=3742095651). The illustration is an offline Blender render of the district’s exterior from Singularity’s city model, with rebuilt roofs, street façades, platforms and rails. Clients download a single WebP. The ground in it is a second render of the same scene with a dark ground plane, joined under the buildings by a holdout mask, so the buildings are unchanged from the original render. The page background, `--bg` in `style.css`, is the decoded ground colour, so the image has no visible edge. The image, station label and SVG use the same 4:3 canvas. The route follows the tracks into the station, leaving the bottom right free for the engine.
 
 The loading screen always displays English, regardless of the browser and game language. `GameDetails` starts music if the player has enabled it. The player’s volume scales the existing 7% mix. The layout and progress work with audio blocked. Fonts, branding and music are local.
 
